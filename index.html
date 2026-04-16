@@ -1,0 +1,83 @@
+import React, { useState } from 'react';
+
+export default function ChatterAgent() {
+  const [input, setInput] = useState('');
+  const [response, setResponse] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [activeSequence, setActiveSequence] = useState('observer');
+
+  const sequences = {
+    observer: "Focus on the 'you've been watching' angle. Be mysterious.",
+    challenger: "Be aggressive and confident. Challenge their status.",
+    exclusive: "High scarcity. Don't explain the content, explain the access."
+  };
+
+  const generateResponse = async () => {
+    setLoading(true);
+    // This calls your serverless function on Vercel
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      body: JSON.stringify({ 
+        userMessage: input, 
+        sequenceContext: sequences[activeSequence] 
+      }),
+    });
+    const data = await res.json();
+    setResponse(data.reply);
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-blue-400 p-4 font-mono">
+      <header className="border-b border-blue-900 pb-2 mb-6">
+          <h1 className="text-xl font-bold tracking-tighter italic">SYSTEM: SHADOW CHATTER v1.0</h1>
+          <p className="text-[10px] text-neutral-500 uppercase">Operator: Solo Leveling Mode</p>
+      </header>
+
+      {/* Sequence Selector */}
+      <div className="grid grid-cols-3 gap-2 mb-6">
+        {Object.keys(sequences).map((s) => (
+          <button 
+            key={s}
+            onClick={() => setActiveSequence(s)}
+            className={`text-[10px] py-2 border ${activeSequence === s ? 'border-blue-400 bg-blue-900/20' : 'border-neutral-800 text-neutral-600'}`}
+          >
+            {s.toUpperCase()}
+          </button>
+        ))}
+      </div>
+
+      {/* Input Area */}
+      <div className="mb-6">
+        <label className="text-[10px] uppercase mb-2 block text-neutral-500">Paste Lead Message:</label>
+        <textarea 
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          className="w-full bg-neutral-900 border border-neutral-800 p-3 text-sm rounded outline-none focus:border-blue-500 h-32"
+          placeholder="What did the lead say?"
+        />
+      </div>
+
+      <button 
+        onClick={generateResponse}
+        disabled={loading}
+        className="w-full bg-blue-600 text-black font-bold py-4 rounded uppercase tracking-widest active:bg-blue-400 transition-colors"
+      >
+        {loading ? 'ANALYZING...' : 'GENERATE DOMINATION SCRIPT'}
+      </button>
+
+      {/* Output Area */}
+      {response && (
+        <div className="mt-8 p-4 bg-blue-900/10 border border-blue-500/30 rounded relative animate-pulse">
+            <p className="text-xs text-blue-300 leading-relaxed italic">"{response}"</p>
+            <button 
+                onClick={() => navigator.clipboard.writeText(response)}
+                className="mt-4 text-[10px] underline uppercase tracking-tighter"
+            >
+                Copy to Clipboard
+            </button>
+        </div>
+      )}
+    </div>
+  );
+}
